@@ -1,0 +1,38 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; font-size: 13px; color: #333; }
+body { display: flex; background: #eef2f5; }
+#panel { width: 290px; flex-shrink: 0; height: 100%; overflow-y: auto; background: #fff; border-right: 1px solid #ddd; padding: 10px 12px 40px; }
+#view { flex: 1; position: relative; min-width: 0; }
+#view canvas { display: block; }
+h1 { font-size: 17px; margin: 4px 0 10px; color: #2a7a5f; }
+h2 { font-size: 13px; margin: 0 0 6px; color: #555; border-left: 4px solid #8fcbb3; padding-left: 6px; }
+section { margin-bottom: 14px; }
+label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: #666; }
+label.check { flex-direction: row; align-items: center; gap: 6px; margin: 4px 0; }
+input[type=number], select { padding: 3px 4px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; width: 100%; }
+input[type=color] { width: 100%; height: 26px; border: 1px solid #ccc; border-radius: 4px; padding: 1px; }
+output { font-size: 14px; padding-top: 4px; color: #333; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+button { padding: 5px 8px; border: 1px solid #bbb; background: #f7f7f7; border-radius: 5px; cursor: pointer; font-size: 12px; }
+button:hover { background: #e8f4ef; border-color: #8fcbb3; }
+button.danger { color: #b00; }
+button.active { background: #2a7a5f; color: #fff; border-color: #2a7a5f; }
+.hint { font-size: 11px; color: #888; margin: 4px 0; line-height: 1.5; }
+.cat { font-size: 11px; color: #999; margin: 8px 0 3px; }
+.parts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.parts button { text-align: left; line-height: 1.3; }
+.parts button small { color: #999; display: block; font-size: 10px; }
+#VRButton { z-index: 10; }
+@media (max-width: 700px) {
+  body { flex-direction: column-reverse; }
+  #panel { width: 100%; height: 45%; border-right: none; border-top: 1px solid #ddd; }
+}
+input[type=range] { width: 100%; }
+#hud { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); background: rgba(20, 40, 35, 0.82); color: #fff; padding: 7px 16px; border-radius: 20px; font-size: 14px; pointer-events: none; white-space: nowrap; z-index: 5; }
+#joy { position: absolute; left: 24px; bottom: 24px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); border: 2px solid rgba(255, 255, 255, 0.8); touch-action: none; z-index: 5; }
+#joyKnob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(42, 122, 95, 0.85); pointer-events: none; }
+#mvrExit { position: absolute; right: 12px; top: 12px; z-index: 6; font-size: 14px; background: rgba(255, 255, 255, 0.85); }
+body.mvr-stereo #panel, body.mvr-stereo #VRButton, body.mvr-stereo #joy { display: none !important; }
+body.mvr-stereo #hud { display: none; }
+[hidden] { display: none !important; }
