@@ -29,10 +29,13 @@ button.active { background: #2a7a5f; color: #fff; border-color: #2a7a5f; }
   #panel { width: 100%; height: 45%; border-right: none; border-top: 1px solid #ddd; }
 }
 input[type=range] { width: 100%; }
-#hud { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); background: rgba(20, 40, 35, 0.82); color: #fff; padding: 7px 16px; border-radius: 20px; font-size: 14px; pointer-events: none; white-space: nowrap; z-index: 5; }
+#hud { position: absolute; left: 50%; top: 54px; transform: translateX(-50%); background: rgba(20, 40, 35, 0.82); color: #fff; padding: 7px 16px; border-radius: 20px; font-size: 14px; pointer-events: none; white-space: nowrap; z-index: 5; }
 #joy { position: absolute; left: 24px; bottom: 24px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); border: 2px solid rgba(255, 255, 255, 0.8); touch-action: none; z-index: 5; }
 #joyKnob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(42, 122, 95, 0.85); pointer-events: none; }
 #mvrExit { position: absolute; right: 12px; top: 12px; z-index: 6; font-size: 14px; background: rgba(255, 255, 255, 0.85); }
 body.mvr-stereo #panel, body.mvr-stereo #VRButton, body.mvr-stereo #joy { display: none !important; }
 body.mvr-stereo #hud { display: none; }
 [hidden] { display: none !important; }
+#editToggle { position: absolute; left: 10px; top: 10px; z-index: 6; font-size: 13px; padding: 7px 12px; background: rgba(255, 255, 255, 0.9); border-radius: 18px; }
+#editToggle.on { background: #ff8a3d; color: #fff; border-color: #e06b1f; }
+body.mvr #editToggle { display: none; }

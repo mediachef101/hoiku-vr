@@ -269,6 +269,19 @@ function floorPoint(out) { return ray.ray.intersectPlane(floorPlane, out); }
 
 const snapV = v => $('snap').checked ? Math.round(v / 0.05) * 0.05 : v;
 
+// 家具を動かせるかどうか。スマホは見回すときに家具に触れやすいので、最初は固定にする
+let editable = !matchMedia('(pointer: coarse)').matches;
+function setEditable(v) {
+  editable = v;
+  $('editToggle').textContent = v ? '✋ 家具を動かせます' : '🔒 家具は固定中';
+  $('editToggle').classList.toggle('on', v);
+}
+$('editToggle').onclick = () => {
+  setEditable(!editable);
+  showHud(editable ? '家具をドラッグで動かせます' : '家具は固定。触っても動きません');
+};
+setEditable(editable);
+
 renderer.domElement.addEventListener('pointerdown', e => {
   if (mvr.active) { mvr.walking = true; return; }
   if (e.button !== 0) return;
@@ -276,7 +289,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
   drag.sx = drag.lastX = e.clientX;
   drag.sy = drag.lastY = e.clientY;
   drag.moved = false;
-  const it = pickItem();
+  const it = editable ? pickItem() : null;
   if (it) {
     select(it);
     const p = floorPoint(new THREE.Vector3());
@@ -313,7 +326,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (mvr.active) { mvr.walking = false; return; }
   if (e.button !== 0) return;
   if (drag.item) autosave();
-  else if (!drag.moved) { setRay(e); if (!pickItem()) select(null); }
+  else if (!drag.moved) { setRay(e); const t = pickItem(); if (!editable && t) select(t); else if (!t) select(null); }
   drag.item = null;
   drag.look = false;
   controls.enabled = mode === 'orbit';
