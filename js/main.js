@@ -174,6 +174,11 @@ function buildPalette() {
         const it = addItem(p.id, newItemSpot());
         select(it);
         autosave();
+        if (isPhone()) { // スマホ：一覧を閉じて、置いた家具をすぐ動かせるようにする
+          closeSheet();
+          setEditable(true);
+          showHud(`${p.name}を置きました。ドラッグで動かせます`, 3500);
+        }
       };
       wrap.appendChild(b);
     }
@@ -191,10 +196,12 @@ function newItemSpot() {
 function select(it) {
   selected = it;
   $('selSection').hidden = !it;
+  $('selBar').hidden = !it;
   updateSelBox();
   if (!it) return;
   const def = PART_MAP[it.type];
   $('selName').textContent = `${def.name}（${def.size.map(v => Math.round(v * 100)).join('×')}cm）`;
+  $('selBarName').textContent = def.name;
   updateSelInputs();
 }
 
@@ -379,14 +386,21 @@ function setEye(eye, label) {
   showHud(`${label ? label + '　' : ''}目の高さ ${Math.round(eye * 100)}cm`);
 }
 
+// パネルのボタンとスマホ用のチップは同じ data-view / data-eye を持つので、まとめて切り替える
 function markActive(b) {
-  document.querySelectorAll('[data-view],[data-eye]').forEach(x => x.classList.toggle('active', x === b));
+  const key = b ? (b.dataset.view ? 'v' + b.dataset.view : 'e' + b.dataset.eye) : null;
+  document.querySelectorAll('[data-view],[data-eye]').forEach(x => {
+    const on = (x.dataset.view ? 'v' + x.dataset.view : 'e' + x.dataset.eye) === key;
+    x.classList.toggle('active', on);
+    if (on && x.parentElement.id === 'eyeChips') x.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  });
 }
 
-document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
+document.querySelectorAll('#panel [data-view]').forEach(b => b.onclick = () => {
   markActive(b);
   walk.preset = null;
-  const v = b.dataset.view, M = Math.max(roomCfg.width, roomCfg.depth);
+  // 縦長の画面（スマホ）では部屋全体が入るように少し離れる
+  const v = b.dataset.view, M = Math.max(roomCfg.width, roomCfg.depth) * Math.max(1, 0.9 / camera.aspect);
   if (v === 'top') setOrbit(new THREE.Vector3(0, M * 1.35, 0.01), new THREE.Vector3(0, 0, 0));
   if (v === 'iso') setOrbit(new THREE.Vector3(M * 0.55, M * 0.8, M * 0.85), new THREE.Vector3(0, 0, 0));
 });
@@ -399,6 +413,34 @@ for (const p of EYE_PRESETS) {
   $('eyeButtons').appendChild(b);
   $('vrEye').add(new Option(`${p.name} ${Math.round(p.eye * 100)}cm`, p.id));
 }
+
+// ───────── スマホ用の画面（下のバー・シート・選択中の家具） ─────────
+const isPhone = () => matchMedia('(max-width: 700px)').matches;
+
+for (const [kind, id, label] of [['view', 'iso', '俯瞰'], ['view', 'top', '真上'], ...EYE_PRESETS.map(p => ['eye', p.id, p.short])]) {
+  const c = document.createElement('button');
+  c.dataset[kind] = id;
+  c.textContent = label;
+  c.onclick = () => document.querySelector(`#panel [data-${kind}="${id}"]`).click();
+  $('eyeChips').appendChild(c);
+}
+
+function openSheet(kind) {
+  document.body.dataset.sheet = kind;
+  $('sheetTitle').textContent = kind === 'parts' ? '家具を置く' : 'メニュー';
+  $('panel').scrollTop = 0;
+}
+function closeSheet() { delete document.body.dataset.sheet; }
+$('mParts').onclick = () => openSheet('parts');
+$('mMenu').onclick = () => openSheet('menu');
+$('sheetClose').onclick = closeSheet;
+$('sheetBack').onclick = closeSheet;
+
+$('selBar').onclick = e => {
+  const act = e.target.closest('button')?.dataset.act;
+  if (act === 'close') select(null);
+  else if (act) $(act).click();
+};
 $('eyeRange').oninput = () => { markActive(null); walk.preset = null; setEye(+$('eyeRange').value); };
 
 $('gridToggle').onchange = () => { grid.visible = $('gridToggle').checked; };
@@ -476,6 +518,8 @@ function updateWallVisibility() {
 // ───────── スマホVR（ジャイロ／ゴーグル） ─────────
 const mvr = new MobileVR(renderer);
 $('mobileRow').hidden = !MobileVR.supported();
+$('mGyro').hidden = !MobileVR.supported();
+$('mGyro').onclick = () => startMobile(false);
 
 async function startMobile(stereo) {
   if (mode !== 'walk') document.querySelector('[data-eye="age3"]').click();

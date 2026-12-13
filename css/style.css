@@ -39,3 +39,43 @@ body.mvr-stereo #hud { display: none; }
 #editToggle { position: absolute; left: 10px; top: 10px; z-index: 6; font-size: 13px; padding: 7px 12px; background: rgba(255, 255, 255, 0.9); border-radius: 18px; }
 #editToggle.on { background: #ff8a3d; color: #fff; border-color: #e06b1f; }
 body.mvr #editToggle { display: none; }
+
+/* ───────── スマホ用（幅 700px 以下） ───────── */
+#mbar, #selBar, #sheetHead, #sheetBack { display: none; }
+@media (max-width: 700px) {
+  :root { --mb: calc(108px + env(safe-area-inset-bottom)); }
+  body { display: block; overflow: hidden; }
+  #view { position: fixed; left: 0; right: 0; top: 0; bottom: var(--mb); }
+  body.mvr #view { bottom: 0; }
+  body.mvr #mbar, body.mvr #selBar { display: none !important; }
+
+  /* 下のバー：目線の切り替えと大きなボタン */
+  #mbar { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: var(--mb); padding: 6px 8px env(safe-area-inset-bottom); background: #fff; border-top: 1px solid #ddd; z-index: 10; }
+  #eyeChips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
+  #eyeChips::-webkit-scrollbar { display: none; }
+  #eyeChips button { flex: none; padding: 8px 12px; border-radius: 18px; font-size: 14px; white-space: nowrap; }
+  .mrow { display: flex; gap: 6px; }
+  .mrow button { flex: 1; padding: 11px 4px; font-size: 15px; border-radius: 10px; }
+
+  /* 選んだ家具の操作 */
+  #selBar:not([hidden]) { display: flex; position: absolute; left: 8px; right: 8px; bottom: 10px; z-index: 7; gap: 6px; align-items: center; background: rgba(255, 255, 255, 0.95); border-radius: 14px; padding: 6px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); }
+  #selBarName { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 4px; }
+  #selBar button { padding: 9px 11px; font-size: 15px; border-radius: 9px; }
+  body:has(#selBar:not([hidden])) #joy { bottom: 84px; }
+
+  /* 下から出てくるシート（家具の一覧・メニュー） */
+  #panel { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: auto; max-height: 75vh; border: none; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25); padding: 0 14px calc(24px + env(safe-area-inset-bottom)); z-index: 30; transform: translateY(105%); transition: transform 0.25s; }
+  body[data-sheet] #panel { transform: none; }
+  body[data-sheet] #sheetBack { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.3); z-index: 25; }
+  #sheetHead { display: flex; position: sticky; top: 0; background: #fff; align-items: center; justify-content: space-between; padding: 12px 0 8px; z-index: 1; font-size: 16px; font-weight: bold; color: #2a7a5f; }
+  #panel h1, #selSection { display: none !important; }
+  #panel section[data-sheet] { display: none; }
+  body[data-sheet="parts"] #panel section[data-sheet="parts"], body[data-sheet="menu"] #panel section[data-sheet="menu"] { display: block; }
+  #viewSection > .row:first-of-type, #viewSection #eyeButtons, #viewSection > .cat, #viewSection > .hint { display: none; }
+
+  /* 指で押しやすい大きさ（iOS は 16px 未満の入力欄で拡大されるので 16px） */
+  #panel button { padding: 10px 10px; font-size: 14px; }
+  #panel input[type=number], #panel select { font-size: 16px; padding: 6px; }
+  .parts { gap: 6px; }
+  #joy { left: 16px; bottom: 16px; }
+}
