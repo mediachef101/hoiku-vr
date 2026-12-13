@@ -7,6 +7,7 @@ import { buildRoom, DEFAULT_ROOM } from './room.js';
 import { EYE_PRESETS, EYE_MAP } from './eye.js';
 import { loadModelCatalog, loadModelFile, loadSplat, applySplatTransform, loadRoomCatalog } from './scan.js';
 import { MobileVR } from './mobilevr.js';
+import { encodeLayout, decodeLayout, shareUrl, hashCode, drawQr } from './share.js';
 
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = 'hoiku-vr-layout';
@@ -885,7 +886,7 @@ $('glbFile').onchange = async () => {
 
 // ───────── 保存・読込 ─────────
 function serialize() {
-  return { app: 'hoiku-vr', version: 1, room: roomCfg, items: items.map(({ type, x, z, rot, color }) => ({ type, x: +x.toFixed(3), z: +z.toFixed(3), rot, color })) };
+  return { app: 'hoiku-vr', version: 1, room: roomCfg, items: items.map(({ type, x, z, rot, color }) => ({ type, x: +x.toFixed(3), z: +z.toFixed(3), rot: +(+rot).toFixed(1), color })) };
 }
 
 function deserialize(data) {
@@ -898,6 +899,7 @@ function deserialize(data) {
 }
 
 function autosave() {
+  if (viewingShared) return; // 人の配置を見ている間は自分の保存を上書きしない
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(serialize())); } catch { /* 保存不可の環境では無視 */ }
 }
 
@@ -926,6 +928,107 @@ $('shot').onclick = () => {
   download(`保育室_${stamp()}.png`, renderer.domElement.toDataURL('image/png'));
   if (selBox) selBox.visible = hb;
 };
+// ───────── 共有リンク ─────────
+let viewingShared = false;
+const TITLE_KEY = 'hoiku-vr-title';
+
+function myLayout() {
+  try { const s = localStorage.getItem(STORAGE_KEY); if (s) return JSON.parse(s); } catch { /* 無視 */ }
+  return SAMPLE;
+}
+
+// リンク（QRコード）を短くするため、初期値と同じ項目は省く。読込時は初期値で補われる
+function compactLayout(data) {
+  const room = Object.fromEntries(Object.entries(data.room).filter(([k, v]) => v != null && v !== DEFAULT_ROOM[k]));
+  const its = data.items.map(({ type, x, z, rot, color }) => {
+    const o = { type, x: +x.toFixed(2), z: +z.toFixed(2) };
+    if (rot) o.rot = rot;
+    const def = PART_MAP[type];
+    if (color && !(def && !def.scanned && color === hex(def.color))) o.color = color;
+    return o;
+  });
+  return { app: data.app, version: data.version, ...(data.title ? { title: data.title } : {}), room, items: its };
+}
+
+async function makeShareLink() {
+  const title = $('shareTitle').value.trim();
+  try { localStorage.setItem(TITLE_KEY, title); } catch { /* 無視 */ }
+  const url = shareUrl(await encodeLayout(compactLayout({ ...serialize(), title })));
+  $('shareUrl').value = url;
+  drawQr($('shareQr'), url);
+  return url;
+}
+
+async function openShareDialog() {
+  closeSheet();
+  try { $('shareTitle').value = localStorage.getItem(TITLE_KEY) || ''; } catch { /* 無視 */ }
+  $('shareNative').hidden = !navigator.share;
+  $('shareDlg').showModal();
+  await makeShareLink();
+}
+let titleTimer = null;
+$('shareTitle').oninput = () => { clearTimeout(titleTimer); titleTimer = setTimeout(makeShareLink, 300); };
+$('shareBtn').onclick = openShareDialog;
+$('mShare').onclick = openShareDialog;
+$('shareClose').onclick = () => $('shareDlg').close();
+$('shareCopy').onclick = async () => {
+  const url = await makeShareLink();
+  try { await navigator.clipboard.writeText(url); } catch { $('shareUrl').select(); document.execCommand('copy'); }
+  $('shareCopy').textContent = 'コピーしました ✓';
+  setTimeout(() => { $('shareCopy').textContent = 'リンクをコピー'; }, 2000);
+};
+$('shareNative').onclick = async () => {
+  const url = await makeShareLink();
+  navigator.share({ title: $('shareTitle').value || '保育環境VR', url }).catch(() => {});
+};
+
+// URL に配置が入っていれば、それを表示する（自分の保存はそのまま）
+async function openSharedFromHash() {
+  const code = hashCode();
+  if (!code) return false;
+  let data;
+  try { data = await decodeLayout(code); } catch (e) {
+    alert('共有リンクを読み込めませんでした（リンクが途中で切れていないか確認してください）');
+    return false;
+  }
+  viewingShared = true;
+  document.body.classList.add('viewing-shared');
+  $('sharedName').textContent = `共有された配置${data.title ? '：' + data.title : ''}（変更は保存されません）`;
+  $('sharedBar').hidden = false;
+  fitSharedBar();
+  select(null);
+  deserialize(data);
+  return true;
+}
+
+// お知らせの帯の高さに合わせて、その下のボタンをずらす（スマホでは帯が2行になる）
+function fitSharedBar() {
+  document.body.style.setProperty('--sb', $('sharedBar').offsetHeight + 18 + 'px');
+}
+addEventListener('resize', () => { if (viewingShared) fitSharedBar(); });
+
+function leaveShared() {
+  viewingShared = false;
+  document.body.classList.remove('viewing-shared');
+  $('sharedBar').hidden = true;
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+$('sharedAdopt').onclick = () => {
+  if (!confirm('この配置を自分の配置として保存します。今の自分の配置は置き換わります。よろしいですか？')) return;
+  leaveShared();
+  autosave();
+  showHud('自分の配置として保存しました');
+};
+$('sharedBack').onclick = () => {
+  leaveShared();
+  select(null);
+  deserialize(myLayout());
+  showHud('自分の配置に戻りました');
+};
+// 別の共有リンクを同じタブに貼ったとき（# より後だけ変わるとページは読み直されない）
+addEventListener('hashchange', () => { if (hashCode()) openSharedFromHash(); });
+
 $('clear').onclick = () => { if (confirm('配置した部品をすべて消しますか？')) { [...items].forEach(removeItem); autosave(); } };
 $('sample').onclick = () => { if (!items.length || confirm('現在の配置をサンプルに置き換えますか？')) { deserialize(SAMPLE); autosave(); } };
 
@@ -973,10 +1076,8 @@ scan.catalog = roomScans;
 roomScans.forEach((r, i) => $('scanSel').add(new Option(r.name, String(i))));
 if (scannedParts.length) console.info(`スキャンモデル ${scannedParts.length} 件を読み込みました`);
 buildPalette();
-let initial = SAMPLE;
-try { const s = localStorage.getItem(STORAGE_KEY); if (s) initial = JSON.parse(s); } catch { /* 無視 */ }
 syncRoomInputs();
-deserialize(initial);
+if (!(await openSharedFromHash())) deserialize(myLayout());
 document.querySelector('[data-view="iso"]').click();
 
 const clock = new THREE.Clock();

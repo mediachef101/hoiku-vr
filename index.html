@@ -9,7 +9,8 @@
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
-  "@sparkjsdev/spark": "https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.2.0/dist/spark.module.js"
+  "@sparkjsdev/spark": "https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.2.0/dist/spark.module.js",
+  "qrcode-generator": "https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.mjs"
 } }
 </script>
 </head>
@@ -99,6 +100,7 @@
 
   <section data-sheet="menu">
     <h2>ファイル</h2>
+    <button id="shareBtn" class="primary">🔗 共有リンク・QRコードを作る</button>
     <div class="row">
       <button id="save">保存(JSON)</button>
       <button id="load">読込</button>
@@ -112,6 +114,11 @@
   </section>
 </aside>
 <main id="view">
+  <div id="sharedBar" hidden>
+    <span id="sharedName"></span>
+    <button id="sharedAdopt">この配置をもとに編集</button>
+    <button id="sharedBack">自分の配置に戻る</button>
+  </div>
   <button id="editToggle"></button>
   <div id="hud" hidden></div>
   <div id="joy" hidden><div id="joyKnob"></div></div>
@@ -126,12 +133,26 @@
 <nav id="mbar">
   <div id="eyeChips"></div>
   <div class="mrow">
-    <button id="mParts">🪑 家具を置く</button>
+    <button id="mParts">🪑 家具</button>
     <button id="mGyro">📱 ジャイロ</button>
+    <button id="mShare">🔗 共有</button>
     <button id="mMenu">⚙ メニュー</button>
   </div>
 </nav>
 <div id="sheetBack"></div>
+<dialog id="shareDlg">
+  <h2>共有リンク・QRコード</h2>
+  <label>名前・作品名（任意）<input id="shareTitle" type="text" maxlength="60" placeholder="例：保育2年 山田花子　ひよこ組の配置案"></label>
+  <textarea id="shareUrl" readonly rows="3"></textarea>
+  <div class="row">
+    <button id="shareCopy" class="primary">リンクをコピー</button>
+    <button id="shareNative" hidden>送る…</button>
+    <button id="shareClose">閉じる</button>
+  </div>
+  <canvas id="shareQr"></canvas>
+  <p class="hint">このリンクを課題の提出欄に貼ってください。開くと、今の配置がそのまま表示されます。<br>
+  配置はリンクの中に入っていて、サーバーには保存されません。配置を変えたら、リンクを作り直してください。</p>
+</dialog>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

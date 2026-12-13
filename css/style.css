@@ -17,7 +17,8 @@ output { font-size: 14px; padding-top: 4px; color: #333; }
 button { padding: 5px 8px; border: 1px solid #bbb; background: #f7f7f7; border-radius: 5px; cursor: pointer; font-size: 12px; }
 button:hover { background: #e8f4ef; border-color: #8fcbb3; }
 button.danger { color: #b00; }
-button.active { background: #2a7a5f; color: #fff; border-color: #2a7a5f; }
+button.active, button.primary { background: #2a7a5f; color: #fff; border-color: #2a7a5f; }
+#shareBtn { width: 100%; padding: 8px; font-size: 13px; }
 .hint { font-size: 11px; color: #888; margin: 4px 0; line-height: 1.5; }
 .cat { font-size: 11px; color: #999; margin: 8px 0 3px; }
 .parts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
@@ -79,3 +80,18 @@ body.mvr #editToggle { display: none; }
   .parts { gap: 6px; }
   #joy { left: 16px; bottom: 16px; }
 }
+
+/* 共有 */
+#shareDlg { width: min(440px, calc(100vw - 24px)); border: none; border-radius: 14px; padding: 16px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3); }
+#shareDlg::backdrop { background: rgba(0, 0, 0, 0.35); }
+#shareDlg h2 { font-size: 15px; }
+#shareDlg input[type=text] { font-size: 16px; padding: 7px; border: 1px solid #ccc; border-radius: 6px; width: 100%; }
+#shareUrl { width: 100%; margin-top: 10px; font-size: 12px; color: #555; border: 1px solid #ddd; border-radius: 6px; padding: 6px; resize: none; word-break: break-all; }
+#shareDlg .row button { padding: 9px 14px; font-size: 14px; }
+#shareQr { display: block; margin: 6px auto; width: min(260px, 70vw); height: auto; image-rendering: pixelated; }
+#sharedBar:not([hidden]) { display: flex; position: absolute; left: 10px; right: 10px; top: 10px; z-index: 8; gap: 6px; align-items: center; flex-wrap: wrap; background: #fff7d6; border: 1px solid #e8c95a; border-radius: 12px; padding: 6px 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
+#sharedName { flex: 1 1 160px; font-size: 13px; }
+#sharedBar button { padding: 7px 10px; font-size: 13px; }
+body.viewing-shared #editToggle { top: var(--sb, 64px); }
+body.viewing-shared #hud { top: calc(var(--sb, 64px) + 44px); }
+body.mvr #sharedBar { display: none !important; }
